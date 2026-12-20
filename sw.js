@@ -1,6 +1,6 @@
 // Офлайн: сначала сеть (чтобы приходили обновления), без сети отдаём из кэша.
 // Фото клиента сюда не попадают: кэшируются только файлы самого приложения.
-const CACHE = 'armario-afb45dd';
+const CACHE = 'armario-1f0178d';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

@@ -1,0 +1,4 @@
+Чертежи Armario используют шрифт osifont (файл osifont-lgpl3fe.woff, без изменений).
+Источник: https://github.com/hikikomori82/osifont
+Лицензия: GNU Lesser General Public License версии 3 с исключением для шрифтов (font exception).
+Тексты лицензий: https://www.gnu.org/licenses/lgpl-3.0.txt и https://www.gnu.org/licenses/gpl-3.0.txt
