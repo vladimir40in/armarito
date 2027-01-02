@@ -3,8 +3,8 @@
 // приходили обновления; без сети или при зависшей сети из кэша. Файлы в assets/ не меняются
 // (в имени их отпечаток), они берутся из кэша сразу.
 // Фото и замеры сюда не попадают: кэшируются только файлы самого приложения.
-const CACHE = 'armarito-9282d26';
-const FILES = ["./","./assets/Viewer3D-Cai98zUz.js","./assets/index-BcV48ru0.js","./assets/index-CGqe6ys1.css","./assets/osifont-lgpl3fe-CNkniAl6.woff","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest"]; // полный список подставляет сборка (vite.config.ts)
+const CACHE = 'armarito-87426af';
+const FILES = ["./","./assets/Viewer3D-BEPivgs3.js","./assets/index-BPICE8Kn.js","./assets/index-CCbUkXBN.css","./assets/osifont-lgpl3fe-CNkniAl6.woff","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest"]; // полный список подставляет сборка (vite.config.ts)
 const NETWORK_TIMEOUT_MS = 5000; // зависшая сеть на объекте не должна вешать приложение
 
 // не скачалось хоть что-то: новая версия не ставится, работает прежняя, браузер попробует позже
