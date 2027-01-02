@@ -1,27 +1,30 @@
-// Офлайн: сначала сеть (чтобы приходили обновления), без сети или при зависшей сети отдаём из кэша.
-// Фото клиента сюда не попадают: кэшируются только файлы самого приложения.
-const CACHE = 'armarito-8cca599';
+// Офлайн: при установке приложение целиком (весь список FILES) кладётся в кэш, поэтому без сети
+// работает уже после первого захода и сразу после обновления. Страница берётся из сети, чтобы
+// приходили обновления; без сети или при зависшей сети из кэша. Файлы в assets/ не меняются
+// (в имени их отпечаток), они берутся из кэша сразу.
+// Фото и замеры сюда не попадают: кэшируются только файлы самого приложения.
+const CACHE = 'armarito-9282d26';
+const FILES = ["./","./assets/Viewer3D-Cai98zUz.js","./assets/index-BcV48ru0.js","./assets/index-CGqe6ys1.css","./assets/osifont-lgpl3fe-CNkniAl6.woff","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest"]; // полный список подставляет сборка (vite.config.ts)
 const NETWORK_TIMEOUT_MS = 5000; // зависшая сеть на объекте не должна вешать приложение
 
-self.addEventListener('install', () => self.skipWaiting());
+// не скачалось хоть что-то: новая версия не ставится, работает прежняя, браузер попробует позже
+self.addEventListener('install', e => e.waitUntil(
+  caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()),
+));
 self.addEventListener('activate', e => e.waitUntil(
-  // старые версии кэша удаляем: на каждой публикации имя кэша новое, без этого они копятся на телефоне
-  caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()),
+  // прежняя версия остаётся: вкладка, открытая до обновления, ещё может попросить её файлы. Более старые удаляем
+  caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('armarito') && k !== CACHE).slice(0, -1).map(k => caches.delete(k)))).then(() => self.clients.claim()),
 ));
 
-const fromCache = req => caches.match(req).then(r => r || caches.match('./index.html'));
+const cached = req => caches.open(CACHE).then(c => c.match(req)).then(r => r || caches.match(req));
+const page = req => cached(req).then(r => r || (req.mode === 'navigate' ? cached('./index.html') : undefined));
 
 self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(
-    new Promise((resolve, reject) => {
-      const timer = setTimeout(() => fromCache(req).then(r => (r ? resolve(r) : null)), NETWORK_TIMEOUT_MS);
-      fetch(req).then(res => {
-        clearTimeout(timer);
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); } // кэш полон: не страшно
-        resolve(res);
-      }, err => { clearTimeout(timer); reject(err); });
-    }).catch(() => fromCache(req)),
-  );
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/assets/')) { e.respondWith(cached(req).then(r => r || fetch(req))); return; }
+  e.respondWith(new Promise((resolve, reject) => {
+    const timer = setTimeout(() => page(req).then(r => { if (r) resolve(r); }), NETWORK_TIMEOUT_MS);
+    fetch(req).then(res => { clearTimeout(timer); resolve(res); }, err => { clearTimeout(timer); page(req).then(r => (r ? resolve(r) : reject(err)), reject); });
+  }));
 });
